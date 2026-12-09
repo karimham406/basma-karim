@@ -623,29 +623,6 @@ button{font-family:inherit;}
 
         <div class="rsvp">
           <div id="rsvpForm">
-            <p class="rsvp__note">اكتب اسمك وعدد الأفراد، ودوس على اللي يناسبك — التأكيد بيوصلنا على طول.</p>
-
-            <div class="field">
-              <label for="guestName">الاسم</label>
-              <input id="guestName" type="text" placeholder="اسمك" autocomplete="name" maxlength="40">
-            </div>
-
-            <div class="field">
-              <label for="guestCount">عدد الأفراد</label>
-              <select id="guestCount">
-                <option value="1">١</option>
-                <option value="2">٢</option>
-                <option value="3">٣</option>
-                <option value="4">٤</option>
-                <option value="5">٥</option>
-                <option value="6">أكتر من ٥</option>
-              </select>
-            </div>
-
-            <div class="btn-row">
-              <button class="btn btn--gold" id="goingBtn" type="button">هحضر</button>
-              <button class="btn btn--ghost" id="notGoingBtn" type="button">مش هقدر</button>
-            </div>
             <a class="wa-fallback" id="waFallback" href="#" target="_blank" rel="noopener">أو كلمنا على واتساب</a>
           </div>
 
@@ -653,6 +630,10 @@ button{font-family:inherit;}
 
           <div id="congratsForm">
             <p class="rsvp__sub">سيبلنا تهنئة</p>
+            <div class="field">
+              <label for="guestName">الاسم (اختياري)</label>
+              <input id="guestName" type="text" placeholder="اسمك" autocomplete="name" maxlength="40">
+            </div>
             <div class="field">
               <textarea id="congratsText" placeholder="اكتب تهنئتك لكريم وبسمة…" maxlength="600"></textarea>
             </div>
@@ -776,15 +757,11 @@ button{font-family:inherit;}
   var WA = '201148551234';
   var RSVP_URL = 'https://script.google.com/macros/s/AKfycbyUzh27O7yzc5FbR-9sLeh-8s9UNd9p-y8BJuQOEy_MHzgronffbOme7Mk3F45SJiXZNw/exec';
   var nameInput = document.getElementById('guestName');
-  var countSel = document.getElementById('guestCount');
   var statusEl = document.getElementById('rsvpStatus');
   var rsvpForm = document.getElementById('rsvpForm');
   var congratsForm = document.getElementById('congratsForm');
   var congratsText = document.getElementById('congratsText');
 
-  function guestCount() {
-    return countSel.value === '6' ? 'أكثر من ٥' : countSel.value;
-  }
   function waLink(text) {
     return 'https://wa.me/' + WA + '?text=' + encodeURIComponent(text);
   }
@@ -845,22 +822,6 @@ button{font-family:inherit;}
   function doneBlock(html) {
     return '<div class="rsvp__done"><div class="tick">\u2713</div>' + html + '</div>';
   }
-  function sendRsvp(attending) {
-    var nm = (nameInput.value || '').trim();
-    if (!nm) { say('اكتب اسمك الأول.', true); nameInput.focus(); return; }
-    var gc = attending ? guestCount() : '0';
-    say('بنسجّل تأكيدك…');
-    sendPayload({ type: 'rsvp', name: nm, attending: attending ? 'هحضر' : 'مش هقدر', guests: gc }).then(function (ok) {
-      if (!ok) { say('مش عارف أوصل دلوقتي — جرّب تاني، أو كلمنا على واتساب تحت.', true); return; }
-      rsvpForm.innerHTML = doneBlock(
-        '<p>' + (attending
-          ? 'تمام يا ' + esc(nm) + '، سجّلنا حضورك — ' + esc(gc) + ' أفراد.'
-          : 'سجّلنا إنك مش هتقدر يا ' + esc(nm) + '، هنوحشك.') + '</p>' +
-        '<small>شكراً إنك ردّيت علينا.</small>'
-      );
-      say('');
-    });
-  }
   function sendCongrats() {
     var msg = (congratsText.value || '').trim();
     if (msg.length < 2) { say('اكتب تهنئتك الأول.', true); congratsText.focus(); return; }
@@ -873,8 +834,6 @@ button{font-family:inherit;}
     });
   }
 
-  document.getElementById('goingBtn').addEventListener('click', function () { sendRsvp(true); });
-  document.getElementById('notGoingBtn').addEventListener('click', function () { sendRsvp(false); });
   document.getElementById('congratsBtn').addEventListener('click', sendCongrats);
   document.getElementById('waFallback').href = waLink('السلام عليكم كريم، أنا بخصوص خطوبة كريم وبسمة يوم السبت ١٩ ديسمبر.');
 
